@@ -86,7 +86,7 @@ int mule::Lua::Api::ImportStreamFromResource(std::u8string dst, std::u8string in
 			Storage::BinaryData bd = Storage::ResourceManager::GetInstance().LoadResource(xybase::string::to_string(in).c_str());
 
 			target->Write(bd.GetData(), bd.GetLength());
-			}, xybase::FOM_WRITE);
+			}, xybase::FOM_WRITE | xybase::FOM_TRUNCATE);
 		return 0;
 	}
 	catch (xybase::Exception &ex)

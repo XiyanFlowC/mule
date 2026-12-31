@@ -7,6 +7,12 @@
 using namespace mule::Container;
 using namespace xybase;
 
+static constexpr uint32_t SwapIso32(uint32_t value)
+{
+    return (value >> 24) | ((value >> 8) & 0x0000FF00u)
+        | ((value << 8) & 0x00FF0000u) | (value << 24);
+}
+
 IsoContainer::IsoContainer(xybase::Stream *stream)
     : FileContainerBasic(stream)
 {
@@ -114,8 +120,8 @@ void mule::Container::IsoContainer::OverwriteDirector(xybase::Stream *isoFile, u
 
             if (xybase::bigEndianSystem)
             {
-                newFileSize = (newFileSize >> 24) | ((newFileSize >> 8) & 0xFF00) | ((newFileSize & 0xFF) << 8) | (newFileSize << 24);
-                newLocation = (newLocation >> 24) | ((newLocation >> 8) & 0xFF00) | ((newLocation & 0xFF) << 8) | (newLocation << 24);
+                newFileSize = SwapIso32(newFileSize);
+                newLocation = SwapIso32(newLocation);
             }
 
             // if file modifed
@@ -151,9 +157,9 @@ void mule::Container::IsoContainer::OverwriteDirector(xybase::Stream *isoFile, u
             //if (entry->dataLengthLe != newFileSize || entry->locationOfExtentLe != newLocation)
             //{
                 entry->dataLengthLe = newFileSize;
-                entry->dataLengthBe = (newFileSize >> 24) | ((newFileSize >> 8) & 0xFF00) | ((newFileSize & 0xFF) << 8) | (newFileSize << 24);
+                entry->dataLengthBe = SwapIso32(newFileSize);
                 entry->locationOfExtentLe = newLocation;
-                entry->locationOfExtentBe = (newLocation >> 24) | ((newLocation >> 8) & 0xFF00) | ((newLocation & 0xFF) << 8) | (newLocation << 24);
+                entry->locationOfExtentBe = SwapIso32(newLocation);
                 isoFile->Seek(offset);
                 // write new size information.
                 isoFile->Write((char *)entry, entry->length);
